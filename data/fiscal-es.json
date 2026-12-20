@@ -1,0 +1,108 @@
+{
+  "version": "2026-12-19",
+  "nota": "Tablas fiscales editables. Cada bloque indica su fuente y la fecha de consulta. Revisar antes de cada decisión: la normativa cambia.",
+  "estatal": {
+    "iva": {
+      "vivienda": 0.10,
+      "viviendaVpoRegimenEspecial": 0.04,
+      "general": 0.21,
+      "fuente": "Ley 37/1992 del IVA, arts. 90 y 91 (vivienda y hasta 2 plazas de garaje anexas al 10 %; VPO de régimen especial al 4 %; locales y terrenos al 21 %)",
+      "consultado": "2026-12-19"
+    },
+    "baseImponibleTransmisiones": {
+      "regla": "La base del ITP es el mayor valor entre el precio declarado y el valor de referencia del Catastro",
+      "fuente": "Ley 11/2021 y art. 10 del RDLeg 1/1993 (TRLITPAJD)"
+    },
+    "irpfAlquiler": {
+      "amortizacionAnual": 0.03,
+      "fuenteAmortizacion": "Reglamento IRPF, art. 14: 3 % anual sobre el mayor entre coste de adquisición y valor catastral, excluido el suelo",
+      "limiteInteresesConservacion": "Intereses y gastos de reparación y conservación no pueden superar los ingresos íntegros de cada inmueble (art. 23.1.a LIRPF); el exceso se arrastra 4 años (no modelado)",
+      "regimen": "Art. 23.2 LIRPF en la redacción del RDL 29/2026 (BOE 07/10/2026, convalidado el 12/11/2026). Aplicable a contratos firmados desde el 01/12/2026. No aplica a grandes tenedores.",
+      "primerAlquiler": {
+        "rentaBajoIndice": 1.00,
+        "zonaTensionadaInquilinoJoven": 0.95,
+        "zonaTensionada": 0.90,
+        "inquilinoJoven": 0.85,
+        "rentaIgualOSuperiorIndice": 0.50
+      },
+      "nuevoContrato": {
+        "rebajaMasDe5": {
+          "rentaBajoIndice": 1.00,
+          "zonaTensionadaInquilinoJoven": 0.95,
+          "zonaTensionada": 0.90,
+          "inquilinoJoven": 0.85,
+          "resto": 0.70
+        },
+        "sinSubida": 0.50,
+        "subidaTramos": [
+          { "hasta": 0.05, "reduccion": 0.40 },
+          { "hasta": 0.10, "reduccion": 0.30 },
+          { "hasta": 0.15, "reduccion": 0.25 },
+          { "hasta": 0.20, "reduccion": 0.20 },
+          { "hasta": null, "reduccion": 0.15 }
+        ]
+      },
+      "independientes": {
+        "alquilerSocialAdministracion": 0.70,
+        "rehabilitadaUltimos2Anios": 0.60
+      },
+      "noModelado": "Reducción del 80 % en prórroga tácita (art. 10.1 LAU) y régimen transitorio de contratos anteriores al 01/12/2026",
+      "fuente": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764 (texto consolidado, última actualización publicada el 25/11/2026)",
+      "consultado": "2026-12-19"
+    },
+    "escalaAhorro": {
+      "tramos": [
+        { "hasta": 6000, "tipo": 0.19 },
+        { "hasta": 50000, "tipo": 0.21 },
+        { "hasta": 200000, "tipo": 0.23 },
+        { "hasta": 300000, "tipo": 0.27 },
+        { "hasta": null, "tipo": 0.30 }
+      ],
+      "nota": "Suma de la escala estatal (art. 66) y la autonómica supletoria (art. 76): 9,5+9,5, 10,5+10,5, 11,5+11,5, 13,5+13,5, 15+15",
+      "fuente": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
+      "consultado": "2026-12-19"
+    }
+  },
+  "ccaa": {
+    "aragon": {
+      "nombre": "Aragón",
+      "norma": "Decreto Legislativo 1/2005 del Gobierno de Aragón (texto refundido de tributos cedidos)",
+      "fuente": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006",
+      "vigencia": "Texto consolidado BOE, última actualización publicada el 07/07/2025. La rebaja anunciada para 2026 no está en vigor (presupuesto 2024 prorrogado).",
+      "consultado": "2026-12-19",
+      "itp": {
+        "articulo": "121-1",
+        "tramos": [
+          { "hasta": 400000, "tipo": 0.08 },
+          { "hasta": 450000, "tipo": 0.085 },
+          { "hasta": 500000, "tipo": 0.09 },
+          { "hasta": 750000, "tipo": 0.095 },
+          { "hasta": null, "tipo": 0.10 }
+        ],
+        "cuotaIntegraOficial": { "400000": 32000, "450000": 36250, "500000": 40750, "750000": 64500 }
+      },
+      "itpBonificaciones": {
+        "articulo": "121-4 y 121-5",
+        "soloViviendaHabitual": true,
+        "limiteValor": 100000,
+        "porColectivo": 0.125,
+        "colectivos": ["menor35", "discapacidad65", "violenciaGenero"],
+        "familiaNumerosa": 0.50,
+        "nota": "Colectivos compatibles entre sí (se suman). Familia numerosa exige requisitos de renta y superficie del art. 121-5; aquí se aplica si el usuario lo marca."
+      },
+      "ajd": {
+        "articulo": "122-1 y 122-2",
+        "general": 0.015,
+        "renunciaExencionIva": 0.02
+      },
+      "ajdBonificaciones": {
+        "articulo": "122-3 y 122-10",
+        "soloViviendaHabitual": true,
+        "limiteValor": 100000,
+        "porColectivo": 0.30,
+        "colectivos": ["menor35", "discapacidad65", "violenciaGenero"],
+        "familiaNumerosa": 0.60
+      }
+    }
+  }
+}
