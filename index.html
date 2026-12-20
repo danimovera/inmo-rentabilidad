@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f4e46">
+  <meta name="description" content="Análisis de rentabilidad inmobiliaria en España (uso personal)">
+  <title>Rentabilidad inmobiliaria</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Rentabilidad inmobiliaria</h1>
+    <div class="barra-der">
+      <span class="etiqueta" title="Comunidad con tablas fiscales verificadas">Aragón</span>
+      <button type="button" id="verHistorial" class="barra-boton">Historial</button>
+    </div>
+  </header>
+
+  <main>
+    <form id="form" novalidate autocomplete="off">
+      <section class="tarjeta">
+        <h2>El inmueble</h2>
+        <div class="rejilla">
+          <label class="ancho">Precio pedido (€)
+            <input name="precio" inputmode="decimal" placeholder="150.000" required>
+          </label>
+          <label>Tipo
+            <select name="tipo">
+              <option value="vivienda">Vivienda (piso)</option>
+              <option value="casa">Casa</option>
+              <option value="terreno">Terreno</option>
+              <option value="local">Local</option>
+              <option value="otro">Otro</option>
+            </select>
+          </label>
+          <label>Operación
+            <select name="operacion">
+              <option value="segunda_mano">Segunda mano (ITP)</option>
+              <option value="primera_entrega">Obra nueva (IVA + AJD)</option>
+            </select>
+          </label>
+          <label class="no-terreno">m² construidos
+            <input name="m2Construidos" inputmode="decimal" placeholder="80">
+          </label>
+          <label class="no-terreno">m² útiles
+            <input name="m2Utiles" inputmode="decimal" placeholder="opcional">
+          </label>
+          <label class="solo-terreno" hidden>m² de parcela
+            <input name="m2Parcela" inputmode="decimal" placeholder="500">
+          </label>
+          <label class="ancho">Ubicación
+            <input name="ubicacion" placeholder="Calle, número y municipio">
+          </label>
+          <div class="ancho">
+            <button type="button" id="buscarGeo" class="secundario bloque">Buscar datos oficiales de esta dirección</button>
+            <p class="ayuda">Catastro (m², año), alquiler de referencia SERPAVI, zona tensionada e inundabilidad. Necesita conexión; la dirección se envía a OpenStreetMap, al Catastro y al servicio de inundaciones del Estado.</p>
+            <div id="geo" class="geo" hidden aria-live="polite"></div>
+          </div>
+        </div>
+
+        <details>
+          <summary>Más datos del inmueble</summary>
+          <div class="rejilla">
+            <label>Estado
+              <select name="estado">
+                <option value="">Sin indicar</option>
+                <option value="nuevo">Nuevo</option>
+                <option value="buen_estado">Buen estado</option>
+                <option value="reforma_parcial">Reforma parcial (250 €/m²)</option>
+                <option value="a_reformar">A reformar (500 €/m²)</option>
+              </select>
+            </label>
+            <label>Año de construcción
+              <input name="anio" inputmode="numeric" placeholder="1975">
+            </label>
+            <label>Habitaciones
+              <input name="habitaciones" inputmode="numeric">
+            </label>
+            <label>Planta
+              <input name="planta" inputmode="numeric">
+            </label>
+            <label>Certificado energético
+              <select name="certificado">
+                <option value="">Sin indicar</option>
+                <option>A</option><option>B</option><option>C</option><option>D</option>
+                <option>E</option><option>F</option><option>G</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" name="ascensor"> Ascensor</label>
+            <label class="ancho">Referencia catastral
+              <input name="refCatastral" placeholder="se rellena al buscar datos oficiales" autocapitalize="characters">
+            </label>
+            <label class="ancho">Valor de referencia del Catastro (€)
+              <input name="valorReferencia" inputmode="decimal" placeholder="opcional; si es mayor que el precio, el ITP se paga sobre él">
+              <small>No es público: consúltalo con certificado o Cl@ve en la <a href="https://www1.sedecatastro.gob.es/" target="_blank" rel="noopener">Sede del Catastro</a>.</small>
+            </label>
+            <label class="ancho">Reforma (€)
+              <input name="reformaImporte" inputmode="decimal" placeholder="vacío = estimar por el estado">
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Datos de la zona</h2>
+        <p class="ayuda">Mira 3 a 5 anuncios parecidos en la misma zona. Con 3 o más comparables válidos se usan en lugar de la media de la zona.</p>
+        <div class="rejilla">
+          <label>Venta zona (€/m²)
+            <input name="zonaVentaM2" inputmode="decimal" placeholder="1.900">
+          </label>
+          <label class="no-terreno">Alquiler zona (€/m² al mes)
+            <input name="zonaAlquilerM2" inputmode="decimal" placeholder="9,5">
+          </label>
+          <label class="ancho">Fuente de los datos de zona
+            <input name="zonaFuente" placeholder="p. ej. informe Idealista dic-2026, MIVAU T3-2026">
+          </label>
+        </div>
+        <div id="comparables"></div>
+        <button type="button" id="addComparable" class="secundario">+ Añadir comparable</button>
+      </section>
+
+      <section class="tarjeta no-terreno">
+        <h2>Alquiler y gastos</h2>
+        <div class="rejilla">
+          <label>Alquiler mensual (€)
+            <input name="alquilerMensual" inputmode="decimal" placeholder="vacío = zona × m²">
+          </label>
+          <label>Meses vacíos al año
+            <input name="mesesVacios" inputmode="decimal" placeholder="1">
+          </label>
+          <label>IBI anual (€)
+            <input name="ibi" inputmode="decimal" placeholder="del último recibo">
+          </label>
+          <label>Comunidad (€/mes)
+            <input name="comunidadMes" inputmode="decimal" placeholder="0">
+          </label>
+        </div>
+        <details>
+          <summary>Más gastos</summary>
+          <div class="rejilla">
+            <label>Seguro hogar (€/año)
+              <input name="seguroHogar" inputmode="decimal" placeholder="250">
+            </label>
+            <label>Seguro impago (% renta)
+              <input name="seguroImpagoPct" inputmode="decimal" placeholder="0">
+            </label>
+            <label>Mantenimiento (% renta)
+              <input name="mantenimientoPct" inputmode="decimal" placeholder="5">
+            </label>
+            <label>Gestión agencia (% renta)
+              <input name="gestionPct" inputmode="decimal" placeholder="0">
+            </label>
+            <label>Notaría (€)
+              <input name="notaria" inputmode="decimal" placeholder="estimada">
+            </label>
+            <label>Registro (€)
+              <input name="registro" inputmode="decimal" placeholder="estimado">
+            </label>
+            <label>Gestoría (€)
+              <input name="gestoria" inputmode="decimal" placeholder="350">
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Financiación y fiscalidad</h2>
+        <label class="check"><input type="checkbox" name="usarHipoteca" checked> Con hipoteca</label>
+        <div class="rejilla" id="bloqueHipoteca">
+          <label>Entrada (%)
+            <input name="entradaPct" inputmode="decimal" placeholder="20">
+          </label>
+          <label>Interés (% anual)
+            <input name="interes" inputmode="decimal" placeholder="3">
+          </label>
+          <label>Plazo (años)
+            <input name="plazoAnios" inputmode="numeric" placeholder="30">
+          </label>
+        </div>
+        <details>
+          <summary>IRPF, venta y objetivos</summary>
+          <div class="rejilla">
+            <label>Tu tipo marginal IRPF (%)
+              <input name="tipoMarginal" inputmode="decimal" placeholder="30">
+            </label>
+            <label>Parte de construcción (%)
+              <input name="pctConstruccion" inputmode="decimal" placeholder="60 (ver recibo IBI)">
+            </label>
+            <label class="ancho">¿Renta por debajo del índice de referencia?
+              <select name="rentaBajoIndice">
+                <option value="">No lo sé (reducción 50 %)</option>
+                <option value="si">Sí (reducción 100 %)</option>
+                <option value="no">No (reducción 50 %)</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" name="inquilinoJoven"> Inquilino de 18 a 35 años</label>
+            <label class="check"><input type="checkbox" name="rehabilitada"> Rehabilitada en los 2 años previos</label>
+            <label>Revalorización (% anual)
+              <input name="revalorizacion" inputmode="decimal" placeholder="2">
+            </label>
+            <label>Plusvalía municipal (€)
+              <input name="plusvaliaMunicipal" inputmode="decimal" placeholder="0">
+            </label>
+            <label>Rentabilidad neta objetivo (%)
+              <input name="netaObjetivo" inputmode="decimal" placeholder="5">
+            </label>
+            <label>Rentabilidad neta mínima (%)
+              <input name="netaMinima" inputmode="decimal" placeholder="4">
+            </label>
+          </div>
+        </details>
+      </section>
+
+      <section class="tarjeta">
+        <h2>Riesgos conocidos</h2>
+        <div class="rejilla">
+          <label class="check"><input type="checkbox" name="zonaTensionada"> Zona tensionada</label>
+          <label class="check"><input type="checkbox" name="okupado"> Ocupado sin título</label>
+          <label class="check"><input type="checkbox" name="inundable"> Zona inundable</label>
+          <label class="check"><input type="checkbox" name="ruido"> Ruido</label>
+          <label class="solo-terreno ancho" hidden>Clase de suelo
+            <select name="sueloClase">
+              <option value="">Sin confirmar</option>
+              <option value="urbano">Urbano</option>
+              <option value="urbanizable">Urbanizable</option>
+              <option value="no_urbanizable">No urbanizable</option>
+              <option value="rustico">Rústico</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <div class="acciones">
+        <button type="submit" class="primario">Analizar</button>
+        <button type="button" id="limpiar" class="secundario">Limpiar</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div id="informe" hidden></div>
+    <div id="historial" hidden></div>
+  </main>
+
+  <footer class="pie">Estimación orientativa, no es una tasación ni asesoramiento fiscal. Tablas fiscales del <span id="versionFiscal"></span>.</footer>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
